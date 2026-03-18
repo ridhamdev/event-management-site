@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Events</title>
+<link rel="stylesheet" href="css/style.css">
+
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+<script src="js/app.js"></script>
+<script src="js/script.js"></script>
+</head>
+
+<body ng-app="eventApp" ng-controller="eventController">
+
+<header>
+<h2>Event Manager</h2>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="events.html">Events</a>
+<a href="reviews.html">Reviews</a>
+<a href="about.html">About</a>
+<a href="login.html">Login</a>
+<a href="register.html">Register</a>
+<a href="account.html">My Account</a>
+</nav>
+</header>
+
+<!-- FILTER -->
+<section class="location-section">
+
+<input type="text" placeholder="Search events..." ng-model="searchText">
+
+<select ng-model="selectedLocation">
+<option value="">All Locations</option>
+<option value="Ahmedabad">Ahmedabad</option>
+<option value="Mumbai">Mumbai</option>
+<option value="Delhi">Delhi</option>
+<option value="Bangalore">Bangalore</option>
+<option value="Hyderabad">Hyderabad</option>
+<option value="Pune">Pune</option>
+<option value="Chennai">Chennai</option>
+<option value="Goa">Goa</option>
+</select>
+
+<select ng-model="selectedCategory">
+<option value="">All Categories</option>
+<option value="AI">AI</option>
+<option value="Startup">Startup</option>
+<option value="Security">Security</option>
+<option value="Design">Design</option>
+<option value="Technology">Technology</option>
+<option value="Marketing">Marketing</option>
+<option value="Finance">Finance</option>
+<option value="Personal Development">Personal Development</option>
+<option value="Environment">Environment</option>
+</select>
+
+</section>
+
+<!-- EVENTS -->
+<section class="events-section">
+
+<h2 class="section-title">Featured Events</h2>
+
+<div class="events-track" id="eventsTrack">
+
+<div class="event-card"
+ng-repeat="event in filteredEvents() | filter:searchText"
+ng-click="openEvent(event)">
+
+<img ng-src="{{event.image}}">
+
+<!-- HOVER INFO -->
+<div class="hover-info">
+<h3>{{event.name}}</h3>
+<p>{{event.date}}</p>
+<p>{{event.location}}</p>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- PAST EVENTS -->
+<section class="events-section">
+
+<h2 class="section-title">Past Events</h2>
+
+<div class="past-events-grid">
+
+<div class="past-event-card">
+<img src="https://images.unsplash.com/photo-1522199755839-a2bacb67c546">
+<div class="past-info">
+<h3>Tech Fest 2025</h3>
+<p>March 2025</p>
+<div class="past-stat">540 Attendees</div>
+</div>
+</div>
+
+<div class="past-event-card">
+<img src="https://images.unsplash.com/photo-1492724441997-5dc865305da7">
+<div class="past-info">
+<h3>AI Workshop 2024</h3>
+<p>September 2024</p>
+<div class="past-stat">320 Attendees</div>
+</div>
+</div>
+
+</div>
+
+</section>
+
+<!-- MODAL -->
+<div id="eventModal" class="event-modal">
+<div class="modal-content">
+
+<span class="close" onclick="closeEvent()">&times;</span>
+
+<h2 id="modalTitle"></h2>
+<img id="modalImage">
+
+<p><strong>Location:</strong> <span id="modalLocation"></span></p>
+<p><strong>Date:</strong> <span id="modalDate"></span></p>
+<p id="modalDescription"></p>
+<p><strong>Participants:</strong> <span id="modalParticipants"></span></p>
+
+<button id="registerBtn">Register</button>
+
+</div>
+</div>
+
+</body>
+</html>

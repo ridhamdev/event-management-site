@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="eventApp" ng-controller="eventController">
+<head>
+<meta charset="UTF-8">
+<title>Event Manager</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+<script src="js/app.js"></script>
+<script src="js/script.js"></script>
+</head>
+
+<body ng-app="eventApp" ng-controller="eventController">
+
+<!-- NAVBAR -->
+<div class="navbar">
+<h1>Event Manager</h1>
+<ul>
+<li><a href="#">Home</a></li>
+<li><a href="events.html">Events</a></li>
+<li><a href="reviews.html">Reviews</a></li>
+<li><a href="about.html">About</a></li>
+<li><a href="login.html">Login</a></li>
+<li><a href="register.html">Register</a></li>
+<li><a href="account.html">My Account</a></li>
+</ul>
+</div>
+
+<!-- HERO -->
+
+<section class="hero">
+     <section class="hero fade-in"></section>
+<div class="hero-content">
+<h1>Event Manager Platform</h1>
+<p>Connecting innovators, developers, and entrepreneurs through impactful events.</p>
+<button onclick="location.href='events.html'">Explore Events</button>
+</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+<div class="marquee-content">
+Upcoming: Tech Conference 2026 – April 10 | Startup Meetup – April 18 | 15000+ Attendees | AI Workshops Available | Register Now
+</div>
+</div>
+
+<!-- WHY SECTION -->
+ <section class="about fade-in-left"></section>
+<section class="why-section">
+
+<h2>Why Choose Our Platform?</h2>
+
+<p>
+Our platform connects students, professionals, and innovators to top events in technology, AI, startups, and design.
+</p>
+
+<div class="features">
+
+<div class="feature-box">
+<h3>Curated Events</h3>
+<p>Only high-quality, verified events.</p>
+</div>
+
+<div class="feature-box">
+<h3>Easy Registration</h3>
+<p>One-click event registration.</p>
+</div>
+
+<div class="feature-box">
+<h3>Real-time Tracking</h3>
+<p>Track your events instantly.</p>
+</div>
+
+</div>
+
+</section>
+
+<!-- STATS -->
+ <section class="reviews fade-in"></section>
+<section class="stats">
+
+<div class="stat-box">
+<h2>50000+</h2>
+<p>Total Attendees</p>
+</div>
+
+<div class="stat-box">
+<h2>120</h2>
+<p>Events Organized</p>
+</div>
+
+<div class="stat-box">
+<h2>15</h2>
+<p>Cities Reached</p>
+</div>
+
+<div class="stat-box">
+<h2>98%</h2>
+<p>Positive Feedback</p>
+</div>
+
+</section>
+
+<!-- EVENTS -->
+ <section class="events-section fade-in-right"></section>
+<section class="container">
+
+<h2 style="text-align:center; margin-bottom:20px;">Trending Events</h2>
+
+<div class="events-grid">
+
+
+
+<div class="event-card"
+ng-repeat="event in events | orderBy:'-participants' | limitTo:3""
+ng-click="openEvent(event)">
+
+<img ng-src="{{event.image}}">
+
+<div class="hover-info">
+<h3>{{event.name}}</h3>
+<p>{{event.date}}</p>
+<p>{{event.location}}</p>
+</div>
+
+</div>
+
+</div>
+
+<div id="eventModal" class="event-modal">
+
+<div class="modal-content">
+
+<span onclick="closeEvent()" class="close-btn">&times;</span>
+
+<img id="modalImage">
+
+<h2 id="modalTitle"></h2>
+
+<p><b>Location:</b> <span id="modalLocation"></span></p>
+<p><b>Date:</b> <span id="modalDate"></span></p>
+<p><b>Participants:</b> <span id="modalParticipants"></span></p>
+
+<div id="modalDescription"></div>
+
+<button id="registerBtn">Register</button>
+
+</div>
+
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+© 2026 Event Manager Platform
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+const elements = document.querySelectorAll(
+".fade-in, .fade-in-left, .fade-in-right, .scale-in"
+);
+
+const observer = new IntersectionObserver((entries)=>{
+entries.forEach(entry=>{
+if(entry.isIntersecting){
+entry.target.classList.add("show");
+}
+});
+},{
+threshold:0.2
+});
+
+elements.forEach(el => observer.observe(el));
+
+});
+</script>
+</body>
+</html>
