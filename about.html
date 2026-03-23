@@ -1,214 +1,191 @@
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
-
-<title>About Us</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us - Event Manager</title>
 <link rel="stylesheet" href="css/style.css">
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+<script src="js/app.js"></script>
+<script src="js/script.js"></script>
 
+<style>
+/* Specific styling for About page to match new design */
+.about-section { padding: 60px 20px; text-align: center; }
+.about-header h1 { font-size: 2.5rem; margin-bottom: 20px; color: #fff; position: relative; display: inline-block; }
+.about-header h1::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 60px; height: 3px; background: #00fff5; }
+.about-header p { font-size: 1.1rem; color: #aaa; max-width: 800px; margin: 30px auto; line-height: 1.8; }
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; max-width: 1200px; margin: 40px auto 0; }
+.about-card { background: #0a0a0a; border: 1px solid #222; padding: 40px 30px; transition: 0.4s; position: relative; border-left: 2px solid transparent; }
+.about-card:hover { transform: translateY(-5px); border-color: #333; border-left-color: #00fff5; box-shadow: 10px 10px 0 rgba(0,255,245,0.05); }
+.about-card h3 { color: #00fff5; margin-bottom: 15px; font-size: 1.3rem; }
+.about-card p { color: #bbb; line-height: 1.6; }
+</style>
 </head>
 
 <body ng-app="eventApp" ng-controller="eventController">
 
-<header>
-
+<header class="navbar">
 <h2>Event Manager</h2>
-
 <nav>
-
-<a href="index.html">Home</a> <a href="events.html">Events</a> <a href="reviews.html">Reviews</a> <a href="about.html">About</a> <a href="login.html">Login</a> <a href="register.html">Register</a> <a href="account.html">My Account</a>
-
+<a href="index.html">Home</a> 
+<a href="events.html">Events</a> 
+<a href="reviews.html">Reviews</a> 
+<a href="about.html" class="active">About</a> 
+<a href="login.html">Login</a> 
+<a href="register.html">Register</a> 
+<a href="account.html" ng-if="!user || user.type !== 'organizer'">My Account</a>
+<a href="admin.html" ng-if="user && user.type === 'organizer'">Admin Portal</a>
 </nav>
-
 </header>
 
-<section class="about-section">
-
+<section class="about-section fade-in">
 <div class="about-header">
-
 <h1>About Our Platform</h1>
-
 <p>
 We are a modern event management platform dedicated to connecting professionals,
-students, innovators, and organizations through meaningful events and conferences.
+students, innovators, and organizations securely through meaningful experiences.
 </p>
-
 </div>
 
 <div class="about-grid">
-
-<div class="about-card">
-
+<div class="about-card fade-in">
 <h3>Our Mission</h3>
-
 <p>
 Our mission is to create a seamless ecosystem where event organizers and
 participants can collaborate, innovate, and grow through impactful
 experiences and knowledge exchange.
 </p>
-
 </div>
 
-<div class="about-card">
-
+<div class="about-card fade-in" style="transition-delay: 0.1s;">
 <h3>Professional Network</h3>
-
 <p>
 We collaborate with universities, startups, and corporate partners
-to deliver high quality conferences, workshops, hackathons,
+to deliver high-quality conferences, workshops, hackathons,
 and innovation summits across multiple cities.
 </p>
-
 </div>
 
-<div class="about-card">
-
+<div class="about-card fade-in" style="transition-delay: 0.2s;">
 <h3>Technology Driven</h3>
-
 <p>
 Our platform integrates modern web technologies to simplify
 event discovery, registration, and participant management,
-making large scale event coordination efficient and reliable.
+making large-scale event coordination efficient and reliable.
 </p>
-
 </div>
 
-<div class="about-card">
-
+<div class="about-card fade-in" style="transition-delay: 0.3s;">
 <h3>Global Reach</h3>
-
 <p>
 With events hosted across major innovation hubs including
 Ahmedabad, Mumbai, Delhi, and Bangalore,
-our platform continues to expand its reach across the country.
+our global presence continues to rapidly expand.
 </p>
-
 </div>
-
 </div>
-
 </section>
 
-<section class="about-section">
-
-<div class="about-header">
-
+<section class="about-section" style="background: #050505;">
+<div class="about-header fade-in">
 <h1>Why Choose Us</h1>
-
 </div>
 
 <div class="about-grid">
-
-<div class="about-card">
-
+<div class="about-card fade-in-left">
 <h3>Experienced Organizers</h3>
-
 <p>
 Our team consists of experienced event coordinators,
 industry mentors, and technology professionals
 who ensure every event meets the highest standards.
 </p>
-
 </div>
 
-<div class="about-card">
-
+<div class="about-card fade-in-left" style="transition-delay: 0.1s;">
 <h3>Large Community</h3>
-
 <p>
 Thousands of participants join our events every year,
 ranging from students and researchers to entrepreneurs
 and corporate leaders.
 </p>
-
 </div>
 
-<div class="about-card">
-
+<div class="about-card fade-in-right" style="transition-delay: 0.1s;">
 <h3>High Quality Events</h3>
-
 <p>
 We carefully curate events to ensure that every conference,
 workshop, and summit delivers meaningful learning,
 networking, and collaboration opportunities.
 </p>
-
 </div>
 
-<div class="about-card">
-
+<div class="about-card fade-in-right">
 <h3>Secure Registration</h3>
-
 <p>
 Our platform ensures safe registration and participant
-management using reliable and secure data handling systems.
+management using reliable and secure data-handling systems, fully modernized.
 </p>
-
 </div>
-
 </div>
-
 </section>
 
-<section class="about-section">
-
+<section class="about-section fade-in">
 <div class="about-header">
-
 <h1>Our Achievements</h1>
-
 </div>
 
 <div class="about-grid">
-
-<div class="about-card">
-
-<h3>120+ Events Organized</h3>
-
-<p>
+<div class="about-card scale-in">
+<h3 style="font-size: 2rem; color: #fff;">120+</h3>
+<p style="text-transform: uppercase; font-weight: bold; color: #00fff5;">Events Organized</p>
+<p style="margin-top: 15px;">
 From technology conferences to startup summits,
 our platform has successfully hosted a wide range
-of large scale events.
+of large-scale events.
 </p>
-
 </div>
 
-<div class="about-card">
-
-<h3>15,000+ Participants</h3>
-
-<p>
+<div class="about-card scale-in" style="transition-delay: 0.1s;">
+<h3 style="font-size: 2rem; color: #fff;">50,000+</h3>
+<p style="text-transform: uppercase; font-weight: bold; color: #00fff5;">Participants</p>
+<p style="margin-top: 15px;">
 A growing community of professionals, innovators,
 and learners continues to participate in our events.
 </p>
-
 </div>
 
-<div class="about-card">
-
-<h3>20+ Partner Organizations</h3>
-
-<p>
+<div class="about-card scale-in" style="transition-delay: 0.2s;">
+<h3 style="font-size: 2rem; color: #fff;">20+</h3>
+<p style="text-transform: uppercase; font-weight: bold; color: #00fff5;">Partner Organizations</p>
+<p style="margin-top: 15px;">
 We collaborate with academic institutions,
 technology communities, and innovation hubs
 to deliver impactful events.
 </p>
-
 </div>
-
 </div>
-
 </section>
 
-<footer>
-
-<p style="text-align:center; padding:20px; background:#1f2d3d; color:white;">
-© 2026 Event Manager Platform
-</p>
-
+<footer class="footer">
+© 2026 Event Manager Platform. All rights reserved.
 </footer>
 
-</body>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    const elements = document.querySelectorAll(".fade-in, .fade-in-left, .fade-in-right, .scale-in");
+    const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+            if(entry.isIntersecting){
+                entry.target.classList.add("show");
+            } else {
+                entry.target.classList.remove("show");
+            }
+        });
+    },{ threshold:0.1 });
+    elements.forEach(el => observer.observe(el));
+});
+</script>
 
+</body>
 </html>

@@ -2,7 +2,9 @@
 <html>
 
 <head>
-<title>Events</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Events - Event Manager</title>
 <link rel="stylesheet" href="css/style.css">
 
 <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
@@ -12,22 +14,23 @@
 
 <body ng-app="eventApp" ng-controller="eventController">
 
-<header>
+<header class="navbar">
 <h2>Event Manager</h2>
 
 <nav>
 <a href="index.html">Home</a>
-<a href="events.html">Events</a>
+<a href="events.html" class="active">Events</a>
 <a href="reviews.html">Reviews</a>
 <a href="about.html">About</a>
 <a href="login.html">Login</a>
 <a href="register.html">Register</a>
-<a href="account.html">My Account</a>
+<a href="account.html" ng-if="!user || user.type !== 'organizer'">My Account</a>
+<a href="admin.html" ng-if="user && user.type === 'organizer'">Admin Portal</a>
 </nav>
 </header>
 
 <!-- FILTER -->
-<section class="location-section">
+<section class="location-section fade-in">
 
 <input type="text" placeholder="Search events..." ng-model="searchText">
 
@@ -41,6 +44,7 @@
 <option value="Pune">Pune</option>
 <option value="Chennai">Chennai</option>
 <option value="Goa">Goa</option>
+<option value="Online">Online</option>
 </select>
 
 <select ng-model="selectedCategory">
@@ -59,14 +63,17 @@
 </section>
 
 <!-- EVENTS -->
-<section class="events-section">
-
-<h2 class="section-title">Featured Events</h2>
+<section class="events-section fade-in">
+<div class="container">
+<h2 class="section-title">Trending Events</h2>
+<div style="text-align: center; margin-top: -30px; margin-bottom: 40px;" ng-if="user && user.type === 'organizer'">
+    <button onclick="location.href='admin.html'" style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; padding: 14px 28px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3); transition: 0.3s; font-size: 15px;">+ Create New Event</button>
+</div>
 
 <div class="events-track" id="eventsTrack">
 
 <div class="event-card"
-ng-repeat="event in filteredEvents() | filter:searchText"
+ng-repeat="event in filteredEvents() | filter:searchText track by $index"
 ng-click="openEvent(event)">
 
 <img ng-src="{{event.image}}">
@@ -74,22 +81,28 @@ ng-click="openEvent(event)">
 <!-- HOVER INFO -->
 <div class="hover-info">
 <h3>{{event.name}}</h3>
-<p>{{event.date}}</p>
-<p>{{event.location}}</p>
+<p><b>Date:</b> {{event.date}}</p>
+<p><b>Location:</b> {{event.location}}</p>
+</div>
+
+<div class="event-info">
+<h3>{{event.name}}</h3>
+<p style="margin-bottom: 20px;">{{event.participants}} attending</p>
+<span class="badge">{{event.category}}</span>
 </div>
 
 </div>
 
 </div>
-
+</div>
 </section>
 
 <!-- PAST EVENTS -->
-<section class="events-section">
-
+<section class="events-section fade-in" style="background: #0f172a;">
+<div class="container">
 <h2 class="section-title">Past Events</h2>
 
-<div class="past-events-grid">
+<div class="events-grid">
 
 <div class="past-event-card">
 <img src="https://images.unsplash.com/photo-1522199755839-a2bacb67c546">
@@ -110,27 +123,47 @@ ng-click="openEvent(event)">
 </div>
 
 </div>
-
+</div>
 </section>
 
 <!-- MODAL -->
 <div id="eventModal" class="event-modal">
 <div class="modal-content">
 
-<span class="close" onclick="closeEvent()">&times;</span>
+<span class="close-btn" onclick="closeEvent()">&times;</span>
 
-<h2 id="modalTitle"></h2>
 <img id="modalImage">
+<h2 id="modalTitle"></h2>
 
-<p><strong>Location:</strong> <span id="modalLocation"></span></p>
-<p><strong>Date:</strong> <span id="modalDate"></span></p>
-<p id="modalDescription"></p>
-<p><strong>Participants:</strong> <span id="modalParticipants"></span></p>
+<p><b>Location:</b> <span id="modalLocation"></span></p>
+<p><b>Date:</b> <span id="modalDate"></span></p>
+<p><b>Participants:</b> <span id="modalParticipants"></span></p>
+<div id="modalDescription"></div>
 
 <button id="registerBtn">Register</button>
 
 </div>
 </div>
+
+<footer class="footer">
+© 2026 Event Manager Platform. All rights reserved.
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    const elements = document.querySelectorAll(".fade-in, .fade-in-left, .fade-in-right, .scale-in");
+    const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+            if(entry.isIntersecting){
+                entry.target.classList.add("show");
+            } else {
+                entry.target.classList.remove("show");
+            }
+        });
+    },{ threshold:0.1 });
+    elements.forEach(el => observer.observe(el));
+});
+</script>
 
 </body>
 </html>

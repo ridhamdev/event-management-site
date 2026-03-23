@@ -1,73 +1,102 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>User Reviews</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Reviews - Event Manager</title>
 <link rel="stylesheet" href="css/style.css">
 <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
 <script src="js/app.js"></script>
 <script src="js/script.js"></script>
+
+<style>
+/* Specific review styling */
+.review-stars { color: #00fff5; font-size: 1.5rem; letter-spacing: 2px; margin-bottom: 20px; text-shadow: 0 0 5px rgba(0,255,245,0.4); }
+.review-card { background: #0a0a0a; border: 1px solid #222; padding: 40px; text-align: left; transition: 0.4s; border-left: 4px solid #00fff5; position: relative; }
+.review-card:hover { transform: translateY(-10px); background: #0f0f0f; box-shadow: 10px 10px 0 rgba(0,255,245,0.05); border-color: #333; }
+.review-card::after { content: '"'; font-size: 4rem; color: #1a1a1a; position: absolute; bottom: 10px; right: 20px; font-family: sans-serif; }
+.review-name { font-size: 1.2rem; font-family: 'Orbitron', sans-serif; margin-bottom: 5px; color: #fff; }
+.review-job { display: block; font-size: 0.9rem; color: #888; font-weight: 600; text-transform: uppercase; margin-bottom: 20px; }
+.review-card p { color: #b3b3b3; line-height: 1.7; font-size: 1rem; }
+</style>
 </head>
 
 <body ng-app="eventApp" ng-controller="eventController">
 
-<header>
+<header class="navbar">
 <h2>Event Manager</h2>
 <nav>
 <a href="index.html">Home</a>
 <a href="events.html">Events</a>
-<a href="reviews.html">Reviews</a>
+<a href="reviews.html" class="active">Reviews</a>
 <a href="about.html">About</a>
 <a href="login.html">Login</a>
 <a href="register.html">Register</a>
-<a href="account.html">My Account</a>
+<a href="account.html" ng-if="!user || user.type !== 'organizer'">My Account</a>
+<a href="admin.html" ng-if="user && user.type === 'organizer'">Admin Portal</a>
 </nav>
 </header>
 
-<div class="container">
-<h2 class="review-head">User Testimonials</h2>
-<br>
+<div class="container fade-in">
+<h2 class="section-title">User Testimonials</h2>
 
-<div class="review-grid">
+<div class="review-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; margin-top: 50px;">
 
 <div class="review-card">
-<div class="review-stars">*****</div>
+<div class="review-stars">★★★★★</div>
 <h4 class="review-name">Rahul Mehta</h4>
 <span class="review-job">Startup Founder</span>
 <p>
 An excellent platform to discover business networking events.
-The registration process is simple and efficient.
+The registration process is simple and efficient, highly secure and beautifully designed.
 </p>
 </div>
 
 <div class="review-card">
-
-<div class="review-stars">****</div>
+<div class="review-stars">★★★★☆</div>
 <h4 class="review-name">Priya Shah</h4>
 <span class="review-job">Software Developer</span>
 <p>
 I attended a tech conference through this site and the
-experience was fantastic. Highly recommended.
+experience was fantastic. Real-time updates and seamless UI tracking. Highly recommended.
 </p>
 </div>
 
 <div class="review-card">
-
-<div class="review-stars">*****</div>
+<div class="review-stars">★★★★★</div>
 <h4 class="review-name">Arjun Patel</h4>
 <span class="review-job">Student</span>
 <p>
-Great way to find workshops and seminars. The interface
-is clean and easy to navigate.
+Great way to find cutting-edge workshops and seminars on AI. The interface
+is sharp, dark-themed, straightforward, and easy to navigate.
 </p>
 </div>
 
 <div class="review-card">
-<div class="review-stars">***</div>
+<div class="review-stars">★★★☆☆</div>
 <h4 class="review-name">Neha Desai</h4>
 <span class="review-job">Event Organizer</span>
 <p>
 This platform makes event management and attendee
-registration extremely convenient.
+registration extremely convenient. I would love to see more analytics features in the future.
+</p>
+</div>
+
+<div class="review-card">
+<div class="review-stars">★★★★★</div>
+<h4 class="review-name">Anjali Rao</h4>
+<span class="review-job">Marketing Lead</span>
+<p>
+The user experience is flawless. Finding niche marketing conferences has never been easier, and I love the real-time tracking aspect.
+</p>
+</div>
+
+<div class="review-card">
+<div class="review-stars">★★★★☆</div>
+<h4 class="review-name">Kabir Sharma</h4>
+<span class="review-job">Freelance Designer</span>
+<p>
+Incredibly useful platform for finding design and UI/UX bootcamps. The interface of the site itself is a testament to great design.
 </p>
 </div>
 
@@ -75,9 +104,25 @@ registration extremely convenient.
 
 </div>
 
-<footer>
-<p>Event Manager © 2026</p>
+<footer class="footer">
+© 2026 Event Manager Platform. All rights reserved.
 </footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    const elements = document.querySelectorAll(".fade-in, .fade-in-left, .fade-in-right, .scale-in");
+    const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+            if(entry.isIntersecting){
+                entry.target.classList.add("show");
+            } else {
+                entry.target.classList.remove("show");
+            }
+        });
+    },{ threshold:0.1 });
+    elements.forEach(el => observer.observe(el));
+});
+</script>
 
 </body>
 </html>

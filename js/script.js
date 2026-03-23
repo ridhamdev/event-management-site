@@ -1,17 +1,23 @@
 function registerUser(){
 
+let type = document.getElementById("type").value
 let name = document.getElementById("name").value
 let email = document.getElementById("email").value
+let phone = document.getElementById("phone").value
+let organization = document.getElementById("organization").value
 let password = document.getElementById("password").value
 
-if(name=="" || email=="" || password==""){
+if(name=="" || email=="" || password=="" || phone=="" || organization==""){
 alert("Please fill all fields")
 return false
 }
 
 let user = {
+type:type,
 name:name,
 email:email,
+phone:phone,
+organization:organization,
 password:password
 }
 
@@ -43,7 +49,11 @@ localStorage.setItem("email", storedUser.email)
 
 alert("Login successful")
 
+if(storedUser.type === "organizer"){
+window.location.href="admin.html"
+} else {
 window.location.href="account.html"
+}
 
 }else{
 
@@ -86,13 +96,13 @@ function increaseParticipants(event){
 let count
 
 if(event=="tech"){
-count = parseInt(localStorage.getItem("techCount")) || 120
+count = parseInt(localStorage.getItem("techCount")) || 0
 count = count + 1
 localStorage.setItem("techCount",count)
 }
 
 if(event=="startup"){
-count = parseInt(localStorage.getItem("startupCount")) || 80
+count = parseInt(localStorage.getItem("startupCount")) || 0
 count = count + 1
 localStorage.setItem("startupCount",count)
 }
@@ -117,19 +127,65 @@ startupElement.innerText = startup
 
 }
 
-function registerEvent(name,date){
+function registerEvent(name, date){
 
-let events = JSON.parse(localStorage.getItem("registrations")) || []
+    let user = JSON.parse(localStorage.getItem("user"));
+    if(!user || user.name === "Guest"){
+        alert("Please register or log in first to sign up for an event.");
+        window.location.href = "register.html";
+        return false;
+    }
 
-events.push({
-name:name,
-date:date
-})
+    // If called directly via form submit
+    if(!name && !date) {
+        let ename = document.getElementById("ename");
+        let eventSelect = document.getElementById("eventSelect");
+        if(ename && eventSelect) {
+            let eventVal = eventSelect.value;
+            name = eventVal === "tech" ? "Tech Conference 2026" : "Startup Meetup";
+            date = eventVal === "tech" ? "2026-03-25" : "2026-04-10";
+            
+            let events = JSON.parse(localStorage.getItem("registrations")) || [];
+            let duplicate = events.some(e => e.name === name);
+            if(duplicate){
+                alert("You are already registered for " + name);
+                return false;
+            }
 
-localStorage.setItem("registrations", JSON.stringify(events))
-
-alert("Thank you for registering!")
-
+            events.push({
+                name: name,
+                date: date,
+                category: "Local",
+                location: "Main Hall",
+                image: eventVal === "tech" ? "https://images.unsplash.com/photo-1540317580384-e5d43616b9aa" : "https://images.unsplash.com/photo-1556761175-4b46a572b786"
+            });
+            localStorage.setItem("registrations", JSON.stringify(events));
+            sessionStorage.setItem("registrations", JSON.stringify(events)); // User explicit request
+            
+            let all_participants = JSON.parse(localStorage.getItem("all_participants")) || [];
+            all_participants.push({ eventName: name, user: user });
+            localStorage.setItem("all_participants", JSON.stringify(all_participants));
+            
+            let popup = document.getElementById("popup");
+            if(popup) {
+                popup.style.display="flex";
+            } else {
+                alert("Thank you for registering!");
+            }
+            return false;
+        }
+    } else {
+        // Fallback for direct variable calling
+        let events = JSON.parse(localStorage.getItem("registrations")) || [];
+        events.push({name:name, date:date});
+        localStorage.setItem("registrations", JSON.stringify(events));
+        sessionStorage.setItem("registrations", JSON.stringify(events)); // User explicit request
+        
+        let all_participants = JSON.parse(localStorage.getItem("all_participants")) || [];
+        all_participants.push({ eventName: name, user: user });
+        localStorage.setItem("all_participants", JSON.stringify(all_participants));
+        alert("Thank you for registering!");
+    }
 }
 
 function openEvent(event){

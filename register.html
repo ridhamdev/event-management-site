@@ -1,53 +1,160 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-
-<title>Register</title>
-<link rel="stylesheet" href="css/style.css">
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
-<script src="js/script.js"></script>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Event Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="js/script.js"></script>
 </head>
 
 <body ng-app="eventApp" ng-controller="eventController">
 
-<header>
+    <header class="navbar">
+        <h2>Event Manager</h2>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="events.html">Events</a>
+            <a href="reviews.html">Reviews</a>
+            <a href="about.html">About</a>
+            <a href="login.html">Login</a>
+            <a href="register.html" class="active">Register</a>
+            <a href="account.html" ng-if="!user || user.type !== 'organizer'">My Account</a>
+            <a href="admin.html" ng-if="user && user.type === 'organizer'">Admin Portal</a>
+        </nav>
+    </header>
 
-<h2>Event Manager</h2>
+    <style>
+        .register-container {
+            max-width: 750px;
+            margin: 60px auto;
+            background: rgba(19, 29, 53, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 50px 60px;
+            border-radius: 20px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+        .register-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .full-width {
+            grid-column: span 2;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .input-group label {
+            font-size: 13px;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: #070a14;
+            border: 1px solid #1e293b;
+            color: #ffffff;
+            border-radius: 10px;
+            transition: 0.3s;
+            font-size: 15px;
+        }
+        .input-group input:focus, .input-group select:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        .register-btn {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+    </style>
 
-<nav>
-<a href="index.html">Home</a>
-<a href="events.html">Events</a>
-<a href="reviews.html">Reviews</a>
-<a href="about.html">About</a>
-<a href="login.html">Login</a>
-<a href="register.html">Register</a>
-<a href="account.html">My Account</a>
-</nav>
+    <div class="register-container fade-in">
+        <h2 style="text-align:center; color:#fff; font-family:'Outfit', sans-serif; font-size: 2.2rem; margin-bottom: 40px;">Create Account</h2>
 
-</header>
+        <form onsubmit="return registerUser()" class="register-grid">
 
-<div class="form-container">
+            <div class="input-group full-width">
+                <label>Account Type</label>
+                <select id="type" required>
+                    <option value="participant">Participant</option>
+                    <option value="organizer">Organizer</option>
+                </select>
+            </div>
 
-<h2>Create Account</h2>
+            <div class="input-group">
+                <label>Name</label>
+                <input type="text" id="name" placeholder="John Doe" required>
+            </div>
 
-<form onsubmit="return registerUser()">
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="john@example.com" required>
+            </div>
 
-<label>Name</label>
-<input type="text" id="name" placeholder="Enter your name">
+            <div class="input-group">
+                <label>Phone Number</label>
+                <input type="text" id="phone" placeholder="+1 234 567 890" required>
+            </div>
 
-<label>Email</label>
-<input type="email" id="email" placeholder="Enter your email">
+            <div class="input-group">
+                <label>College / Organization</label>
+                <input type="text" id="organization" placeholder="Stanford University" required>
+            </div>
 
-<label>Password</label>
-<input type="password" id="password" placeholder="Create password">
+            <div class="input-group full-width">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Create a strong password" required>
+            </div>
 
-<button type="submit">Register</button>
+            <button type="submit" class="register-btn full-width">Create Account</button>
 
-</form>
+        </form>
 
-</div>
+        <p style="text-align: center; margin-top: 30px; color: #94a3b8; font-size: 15px;">Already have an account? <a href="login.html" style="color: #3b82f6; text-decoration: none; font-weight: 500;">Login here</a></p>
+
+    </div>
+
+    <footer class="footer" style="position: absolute; bottom: 0; width: 100%;">
+        © 2026 Event Manager Platform. All rights reserved.
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const elements = document.querySelectorAll(".fade-in, .fade-in-left, .fade-in-right, .scale-in");
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("show");
+                    } else {
+                        entry.target.classList.remove("show");
+                    }
+                });
+            }, { threshold: 0.1 });
+            elements.forEach(el => observer.observe(el));
+        });
+    </script>
 
 </body>
+
 </html>

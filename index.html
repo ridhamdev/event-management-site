@@ -2,6 +2,7 @@
 <html lang="en" ng-app="eventApp" ng-controller="eventController">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Event Manager</title>
 <link rel="stylesheet" href="css/style.css">
 <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
@@ -9,26 +10,25 @@
 <script src="js/script.js"></script>
 </head>
 
-<body ng-app="eventApp" ng-controller="eventController">
+<body>
 
 <!-- NAVBAR -->
-<div class="navbar">
-<h1>Event Manager</h1>
-<ul>
-<li><a href="#">Home</a></li>
-<li><a href="events.html">Events</a></li>
-<li><a href="reviews.html">Reviews</a></li>
-<li><a href="about.html">About</a></li>
-<li><a href="login.html">Login</a></li>
-<li><a href="register.html">Register</a></li>
-<li><a href="account.html">My Account</a></li>
-</ul>
-</div>
+<header class="navbar">
+<h2>Event Manager</h2>
+<nav>
+<a href="index.html" class="active">Home</a>
+<a href="events.html">Events</a>
+<a href="reviews.html">Reviews</a>
+<a href="about.html">About</a>
+<a href="login.html">Login</a>
+<a href="register.html">Register</a>
+<a href="account.html" ng-if="!user || user.type !== 'organizer'">My Account</a>
+<a href="admin.html" ng-if="user && user.type === 'organizer'">Admin Portal</a>
+</nav>
+</header>
 
 <!-- HERO -->
-
-<section class="hero">
-     <section class="hero fade-in"></section>
+<section class="hero fade-in">
 <div class="hero-content">
 <h1>Event Manager Platform</h1>
 <p>Connecting innovators, developers, and entrepreneurs through impactful events.</p>
@@ -39,17 +39,16 @@
 <!-- MARQUEE -->
 <div class="marquee">
 <div class="marquee-content">
-Upcoming: Tech Conference 2026 – April 10 | Startup Meetup – April 18 | 15000+ Attendees | AI Workshops Available | Register Now
+UPCOMING: TECH CONFERENCE 2026 – APRIL 10 | STARTUP MEETUP – APRIL 18 | 15000+ ATTENDEES | AI WORKSHOPS AVAILABLE | REGISTER NOW
 </div>
 </div>
 
 <!-- WHY SECTION -->
- <section class="about fade-in-left"></section>
-<section class="why-section">
+<section class="why-section fade-in-left">
 
 <h2>Why Choose Our Platform?</h2>
 
-<p>
+<p style="color: #aaa; max-width: 600px; margin: 0 auto;">
 Our platform connects students, professionals, and innovators to top events in technology, AI, startups, and design.
 </p>
 
@@ -57,17 +56,17 @@ Our platform connects students, professionals, and innovators to top events in t
 
 <div class="feature-box">
 <h3>Curated Events</h3>
-<p>Only high-quality, verified events.</p>
+<p>Only high-quality, verified events straight from industry experts.</p>
 </div>
 
 <div class="feature-box">
 <h3>Easy Registration</h3>
-<p>One-click event registration.</p>
+<p>One-click event registration, saving you time and effort.</p>
 </div>
 
 <div class="feature-box">
 <h3>Real-time Tracking</h3>
-<p>Track your events instantly.</p>
+<p>Track your events and sync schedules instantly across devices.</p>
 </div>
 
 </div>
@@ -75,11 +74,10 @@ Our platform connects students, professionals, and innovators to top events in t
 </section>
 
 <!-- STATS -->
- <section class="reviews fade-in"></section>
-<section class="stats">
+<section class="stats fade-in">
 
 <div class="stat-box">
-<h2>50000+</h2>
+<h2>50k+</h2>
 <p>Total Attendees</p>
 </div>
 
@@ -101,31 +99,39 @@ Our platform connects students, professionals, and innovators to top events in t
 </section>
 
 <!-- EVENTS -->
- <section class="events-section fade-in-right"></section>
-<section class="container">
+<section class="events-section fade-in-right">
+<div class="container">
 
-<h2 style="text-align:center; margin-bottom:20px;">Trending Events</h2>
+<h2 class="section-title">Trending Events</h2>
 
 <div class="events-grid">
 
-
-
 <div class="event-card"
-ng-repeat="event in events | orderBy:'-participants' | limitTo:3""
+ng-repeat="event in events | orderBy:'-participants' | limitTo:3"
 ng-click="openEvent(event)">
 
 <img ng-src="{{event.image}}">
 
 <div class="hover-info">
 <h3>{{event.name}}</h3>
-<p>{{event.date}}</p>
-<p>{{event.location}}</p>
+<p><b>Date:</b> {{event.date}}</p>
+<p><b>Location:</b> {{event.location}}</p>
+</div>
+
+<div class="event-info">
+<h3>{{event.name}}</h3>
+<p style="margin-bottom: 20px;">{{event.participants}} attending</p>
+<span class="badge">{{event.category}}</span>
 </div>
 
 </div>
 
 </div>
 
+</div>
+</section>
+
+<!-- MODAL -->
 <div id="eventModal" class="event-modal">
 
 <div class="modal-content">
@@ -146,31 +152,26 @@ ng-click="openEvent(event)">
 
 </div>
 
-</section>
+</div>
 
 <!-- FOOTER -->
-<div class="footer">
-© 2026 Event Manager Platform
-</div>
+<footer class="footer">
+© 2026 Event Manager Platform. All rights reserved.
+</footer>
+
 <script>
 document.addEventListener("DOMContentLoaded", function(){
-
-const elements = document.querySelectorAll(
-".fade-in, .fade-in-left, .fade-in-right, .scale-in"
-);
-
-const observer = new IntersectionObserver((entries)=>{
-entries.forEach(entry=>{
-if(entry.isIntersecting){
-entry.target.classList.add("show");
-}
-});
-},{
-threshold:0.2
-});
-
-elements.forEach(el => observer.observe(el));
-
+    const elements = document.querySelectorAll(".fade-in, .fade-in-left, .fade-in-right, .scale-in");
+    const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+            if(entry.isIntersecting){
+                entry.target.classList.add("show");
+            } else {
+                entry.target.classList.remove("show");
+            }
+        });
+    },{ threshold:0.1 });
+    elements.forEach(el => observer.observe(el));
 });
 </script>
 </body>

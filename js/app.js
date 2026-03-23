@@ -342,6 +342,8 @@ description:[
 
 ];
 
+let addedEvents = JSON.parse(localStorage.getItem("global_added_events")) || [];
+$scope.events = $scope.events.concat(addedEvents);
 
 /* LOCATION FILTER */
 
@@ -360,6 +362,17 @@ return locationMatch && categoryMatch;
 });
 
 };
+
+/* UPDATE PARTICIPANT COUNTS FROM LOCAL STORAGE ON LOAD */
+$scope.events.forEach(function(e){
+    let key = e.name + "_count";
+    let storedCount = localStorage.getItem(key);
+    if(storedCount !== null){
+        e.participants = parseInt(storedCount);
+    } else {
+        e.participants = e.participants || 0;
+    }
+});
 
 
 /* USER REGISTRATIONS */
@@ -407,17 +420,49 @@ document.getElementById("eventModal").style.display = "none";
 
 $scope.registerEvent = function(event){
 
+let user = JSON.parse(localStorage.getItem("user"));
+if(!user || user.name === "Guest"){
+    alert("Please register or log in first to sign up for an event.");
+    window.location.href = "register.html";
+    return;
+}
+
+let alreadyRegistered = $scope.registrations.some(function(reg){
+    return reg.name === event.name;
+});
+
+if(alreadyRegistered){
+    alert("You have already registered for this event.");
+    return;
+}
+
 $scope.registrations.push(event);
 
 localStorage.setItem("registrations", JSON.stringify($scope.registrations));
+sessionStorage.setItem("registrations", JSON.stringify($scope.registrations));
+
+let all_participants = JSON.parse(localStorage.getItem("all_participants")) || [];
+
+all_participants.push({
+    eventName: event.name,
+    user: user
+});
+
+localStorage.setItem("all_participants", JSON.stringify(all_participants));
 
 let key = event.name + "_count";
-let count = parseInt(localStorage.getItem(key)) || event.participants || 100;
-count++;
+let storedCount = localStorage.getItem(key);
+let count = storedCount !== null ? parseInt(storedCount) : (event.participants || 0);
+count = count + 1;
 
 localStorage.setItem(key, count);
+sessionStorage.setItem(key, count);
 
-alert("Thank you for registering!");
+// Update model and UI
+event.participants = count;
+document.getElementById("modalParticipants").innerText = event.participants;
+
+alert("Registration successful.");
 
 };
 
@@ -443,51 +488,155 @@ return new Date(event.date) < $scope.today;
 
 app.controller("accountController", function($scope){
 
-/* USER */
-
+/* USER LOGIC */
 let storedUser = JSON.parse(localStorage.getItem("user"));
 
-$scope.user = storedUser || {
-name: "Guest",
-email: "Not Signed In"
-};
+if(!storedUser) {
+    if(window.location.pathname.includes('account.html') || window.location.pathname.includes('admin.html')) {
+        window.location.href = "register.html";
+    }
+    $scope.user = { name: "Guest", email: "Not Signed In" };
+} else {
+    if (storedUser.type === "organizer" && window.location.pathname.includes('account.html')) {
+        window.location.href = "admin.html";
+    }
+    $scope.user = storedUser;
+}
 
-
-/* LOAD REGISTRATIONS */
+/* REGISTRATIONS DATA LOAD */
 $scope.today = new Date();
+$scope.registrations = JSON.parse(sessionStorage.getItem("registrations")) || JSON.parse(localStorage.getItem("registrations")) || [];
 
-$scope.getRegistrations = function(){
-return JSON.parse(localStorage.getItem("registrations")) || [];
-};
-
-$scope.upcomingEvents = function(){
-return $scope.getRegistrations().filter(function(event){
-return new Date(event.date) >= $scope.today;
+// Calculate static filtered lists to avoid Digest loop issues
+$scope.upcomingEventsList = $scope.registrations.filter(function(event){
+    return new Date(event.date) >= $scope.today;
 });
-};
 
-$scope.pastEvents = function(){
-return $scope.getRegistrations().filter(function(event){
-return new Date(event.date) < $scope.today;
+$scope.pastEventsList = $scope.registrations.filter(function(event){
+    return new Date(event.date) < $scope.today;
 });
-};
+
 $scope.getParticipants = function(eventName){
-
-let key = eventName + "_count";
-
-let count = parseInt(localStorage.getItem(key)) || 100;
-
-return count;
-
+    let key = eventName + "_count";
+    let stored = localStorage.getItem(key);
+    if(stored !== null) return parseInt(stored);
+    
+    // Find event in global list to check for preset counts
+    let globalEvents = document.querySelector('[ng-controller="eventController"]');
+    if(globalEvents) {
+        let scope = angular.element(globalEvents).scope();
+        if(scope && scope.events) {
+            let ev = scope.events.find(e => e.name === eventName);
+            if(ev && ev.participants) return ev.participants;
+        }
+    }
+    return 0;
 };
-$scope.toggleEvent = function(selectedEvent){
 
+$scope.cancelRegistration = function(event) {
+    if(confirm("Are you sure you want to cancel this registration?")) {
+        $scope.registrations = $scope.registrations.filter(function(reg){
+            return reg.name !== event.name;
+        });
+        
+        localStorage.setItem("registrations", JSON.stringify($scope.registrations));
+        sessionStorage.setItem("registrations", JSON.stringify($scope.registrations));
+        
+        $scope.upcomingEventsList = $scope.registrations.filter(function(e){
+            return new Date(e.date) >= $scope.today;
+        });
+        
+        $scope.pastEventsList = $scope.registrations.filter(function(e){
+            return new Date(e.date) < $scope.today;
+        });
+        
+        // Decrease participant count correctly
+        let key = event.name + "_count";
+        let storedCount = localStorage.getItem(key);
+        let count = storedCount !== null ? parseInt(storedCount) : (event.participants || 0);
+        count = Math.max(0, count - 1);
+        localStorage.setItem(key, count);
+        sessionStorage.setItem(key, count);
+        
+        alert("Registration cancelled.");
+    }
+};
+
+$scope.toggleEvent = function(selectedEvent){
 $scope.events.forEach(function(event){
 event.showDetails = false;
 });
-
 selectedEvent.showDetails = !selectedEvent.showDetails;
-
 };
+
+$scope.logout = function(){
+    localStorage.removeItem("user");
+    alert("Logged out successfully");
+    window.location.href = "index.html";
+};
+
+});
+
+
+/* ===========================
+   ADMIN CONTROLLER
+=========================== */
+
+app.controller("adminController", function($scope){
+
+    let storedUser = JSON.parse(localStorage.getItem("user"));
+    if(!storedUser) {
+        if(window.location.pathname.includes('admin.html')) {
+            window.location.href = "register.html";
+        }
+        $scope.user = { name: "Guest", email: "Not Signed In" };
+    } else {
+        $scope.user = storedUser;
+    }
+
+    if ($scope.user && $scope.user.type !== 'organizer' && window.location.pathname.includes('admin.html')) {
+        window.location.href = "login.html";
+    }
+
+    $scope.logout = function(){
+        localStorage.removeItem("user");
+        alert("Logged out successfully");
+        window.location.href = "index.html";
+    };
+
+    $scope.organizedEvents = JSON.parse(localStorage.getItem("organized_events_" + $scope.user.email)) || [];
+    
+    $scope.getEventParticipants = function(eventName) {
+        let all_participants = JSON.parse(localStorage.getItem("all_participants")) || [];
+        return all_participants.filter(function(p){ return p.eventName === eventName; }).map(function(p){ return p.user; });
+    };
+
+    $scope.newEvent = { name: "", date: "", location: "", category: "General", image: "" };
+
+    $scope.addEvent = function() {
+        if(!$scope.newEvent.name || !$scope.newEvent.date){
+             alert("Name and date required");
+             return;
+        }
+
+        let eventToSave = {
+            name: $scope.newEvent.name,
+            date: $scope.newEvent.date,
+            location: $scope.newEvent.location || "Online",
+            category: $scope.newEvent.category || "General",
+            image: $scope.newEvent.image || "https://images.unsplash.com/photo-1540317580384-e5d43616b9aa",
+            description: ["New event by " + $scope.user.name]
+        };
+
+        $scope.organizedEvents.push(eventToSave);
+        localStorage.setItem("organized_events_" + $scope.user.email, JSON.stringify($scope.organizedEvents));
+        
+        let global_events = JSON.parse(localStorage.getItem("global_added_events")) || [];
+        global_events.push(eventToSave);
+        localStorage.setItem("global_added_events", JSON.stringify(global_events));
+
+        $scope.newEvent = { name: "", date: "", location: "", category: "General", image: "" };
+        alert("Event added successfully");
+    };
 
 });

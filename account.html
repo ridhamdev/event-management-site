@@ -1,111 +1,139 @@
 <!DOCTYPE html>
-
-<html>
+<html lang="en">
 
 <head>
-
-<title>My Account</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account - Event Manager</title>
 <link rel="stylesheet" href="css/style.css">
 
 <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
-
 <script src="js/app.js"></script>
-
 <script src="js/script.js"></script>
-
 </head>
 
 <body ng-app="eventApp" ng-controller="eventController">
 
-<header>
-
+<header class="navbar">
 <h2>Event Manager</h2>
 
 <nav>
-
-<a href="index.html">Home</a> 
-<a href="events.html">Events</a> 
-<a href="reviews.html">Reviews</a> 
-<a href="about.html">About</a> 
-<a href="account.html">My Account</a>
-
+<a href="index.html">Home</a>
+<a href="events.html">Events</a>
+<a href="reviews.html">Reviews</a>
+<a href="about.html">About</a>
+<a href="login.html">Login</a>
+<a href="register.html">Register</a>
+<a href="account.html" class="active" ng-if="!user || user.type !== 'organizer'">My Account</a>
+<a href="admin.html" ng-if="user && user.type === 'organizer'">Admin Portal</a>
 </nav>
-
 </header>
 
-<div class="container" ng-controller="accountController">
+<div class="container fade-in" ng-controller="accountController">
 
 <h1 class="account-title">My Account</h1>
 
 <!-- USER INFORMATION -->
-
 <div class="account-card">
-
+<div class="account-card-header">
 <h2>User Details</h2>
-
+<button class="logout-btn" ng-click="logout()">Logout</button>
+</div>
 <p><strong>Name:</strong> {{user.name}}</p>
-
 <p><strong>Email:</strong> {{user.email}}</p>
-
 </div>
 
 <!-- UPCOMING EVENTS -->
-
 <div class="account-card">
-
-<h2>Upcoming Events</h2>
+<h2>My Registered Events (Upcoming)</h2>
 
 <div class="events-grid">
 
 <div class="event-card"
-ng-repeat="event in upcomingEvents()">
+ng-repeat="event in upcomingEventsList track by $index">
 
+<img ng-src="{{event.image || 'https://images.unsplash.com/photo-1540317580384-e5d43616b9aa'}}">
+
+<div class="hover-info">
 <h3>{{event.name}}</h3>
+<p><b>Date:</b> {{event.date}}</p>
+<p><b>Location:</b> {{event.location}}</p>
+</div>
 
-<p>Date: {{event.date}}</p>
+<div class="event-info">
+<h3>{{event.name}}</h3>
+<p style="margin-bottom: 20px;">{{getParticipants(event.name)}} attending</p>
+<span class="badge">{{event.category || 'Event'}}</span>
 
-<p>Location: {{event.location}}</p>
+<div class="bottom-row">
+<button class="cancel-btn" ng-click="cancelRegistration(event)">Cancel</button>
+</div>
+</div>
 
 </div>
 
-<p ng-if="upcomingEvents.length == 0">
+</div>
+
+<p ng-if="upcomingEventsList.length == 0" style="color:#64748b; font-style: italic;">
 No upcoming events registered.
 </p>
 
 </div>
 
-</div>
-
 <!-- PAST EVENTS -->
-
 <div class="account-card">
-
-<h2>Past Events</h2>
+<h2>Past Registered Events</h2>
 
 <div class="events-grid">
 
 <div class="event-card"
-ng-repeat="event in pastEvents()">
+ng-repeat="event in pastEventsList track by $index">
 
+<img ng-src="{{event.image || 'https://images.unsplash.com/photo-1540317580384-e5d43616b9aa'}}">
+
+<div class="hover-info">
 <h3>{{event.name}}</h3>
+<p><b>Date:</b> {{event.date}}</p>
+<p><b>Location:</b> {{event.location}}</p>
+</div>
 
-<p>Date: {{event.date}}</p>
-
-<p>Location: {{event.location}}</p>
+<div class="event-info">
+<h3>{{event.name}}</h3>
+<p style="margin-bottom: 20px;">{{getParticipants(event.name)}} attended</p>
+<span class="badge">{{event.category || 'Event'}}</span>
+</div>
 
 </div>
 
-<p ng-if="pastEvents.length == 0">
-No past events yet.
+</div>
+
+<p ng-if="pastEventsList.length == 0" style="color:#64748b; font-style: italic;">
+No past events.
 </p>
 
 </div>
 
 </div>
 
-</div>
+<footer class="footer">
+© 2026 Event Manager Platform. All rights reserved.
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    const elements = document.querySelectorAll(".fade-in, .fade-in-left, .fade-in-right, .scale-in");
+    const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+            if(entry.isIntersecting){
+                entry.target.classList.add("show");
+            } else {
+                entry.target.classList.remove("show");
+            }
+        });
+    },{ threshold:0.1 });
+    elements.forEach(el => observer.observe(el));
+});
+</script>
 
 </body>
-
 </html>
